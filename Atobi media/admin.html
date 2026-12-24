@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — ATOBI MEDIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<header class="admin-bar">
+  <div class="admin-bar-inner">
+    <a href="index.html" class="nav-logo admin-brand">
+      <img src="images/logo.png" alt="" class="nav-logo-img">
+      ATOBI<span class="dot"></span><span class="media">MEDIA</span>
+    </a>
+    <div class="admin-bar-right">
+      <span class="admin-who" id="adminWho"></span>
+      <a href="index.html" class="admin-link" target="_blank" rel="noopener">View site &#8599;</a>
+      <button id="signOutBtn" class="admin-ghost" type="button" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <!-- ===== LOGIN ===== -->
+  <section id="loginView" class="login-wrap" hidden>
+    <form id="loginForm" class="login-card" novalidate>
+      <div class="eyebrow">Admin access</div>
+      <h1>Manage the showcase</h1>
+      <p class="login-sub">Enter your 6-digit access code to add photos and videos to the live portfolio.</p>
+
+      <div class="field">
+        <label for="loginCode">Access code</label>
+        <input id="loginCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]*" maxlength="6" placeholder="6-digit code" required>
+      </div>
+
+      <p id="loginError" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary login-submit" id="loginBtn">Sign in</button>
+      <p class="login-note">Lost the code? Ask whoever set up the admin account.</p>
+    </form>
+  </section>
+
+  <!-- ===== LOADING ===== -->
+  <section id="loadingView" class="loading-view">
+    <div class="spinner" aria-label="Loading"></div>
+  </section>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section id="dashView" hidden>
+
+    <div class="admin-intro">
+      <div class="eyebrow">Showcase manager</div>
+      <h1>Portfolio</h1>
+      <p>Upload work here and it appears in the Portfolio section of the site.</p>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card"><span id="statTotal">0</span><small>Total items</small></div>
+      <div class="stat-card"><span id="statLive">0</span><small>Live on site</small></div>
+      <div class="stat-card"><span id="statHidden">0</span><small>Hidden</small></div>
+    </div>
+
+    <!-- UPLOAD -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Add media</h2>
+          <p>Drop photos or videos in, give each one a title and category, then publish.</p>
+        </div>
+        <span class="panel-hint">JPG · PNG · WEBP · MP4 · max 50 MB</span>
+      </div>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose photos or videos to upload">
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <p><strong>Drag &amp; drop files here</strong><br>or click to browse</p>
+        <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+      </div>
+
+      <div class="queue" id="queue" hidden></div>
+
+      <div class="upload-actions" id="uploadActions" hidden>
+        <div class="upload-progress" id="uploadProgress"></div>
+        <button class="btn btn-primary" id="uploadBtn" type="button">Publish to showcase</button>
+        <button class="admin-ghost" id="clearQueueBtn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <!-- EXISTING ITEMS -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Showcase items</h2>
+          <p>Toggle visibility, reorder, edit captions, or remove items.</p>
+        </div>
+        <button class="admin-ghost" id="refreshBtn" type="button">Refresh</button>
+      </div>
+      <div class="bulk-bar" id="bulkBar" hidden>
+        <label class="bulk-select"><input type="checkbox" id="selectAll"> Select all</label>
+        <span class="bulk-count" id="selectedCount">0 selected</span>
+        <button class="bulk-delete" id="deleteSelectedBtn" type="button" disabled>Delete selected</button>
+        <button class="admin-ghost" id="clearSelectionBtn" type="button">Clear</button>
+      </div>
+      <div class="items" id="items"></div>
+      <p class="empty" id="emptyState" hidden>Nothing here yet. Upload your first photo above.</p>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section class="panel panel-slim">
+      <div class="panel-head">
+        <div>
+          <h2>Access code</h2>
+          <p>Change the 6-digit code used to sign in to this page.</p>
+        </div>
+      </div>
+      <form id="codeForm" class="password-form">
+        <div class="field">
+          <label for="newCode">New 6-digit code</label>
+          <input id="newCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                 autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="confirmCode">Confirm code</label>
+          <input id="confirmCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                 autocomplete="new-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Update code</button>
+        <p class="form-error" id="codeMsg" role="alert" hidden></p>
+      </form>
+    </section>
+
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
